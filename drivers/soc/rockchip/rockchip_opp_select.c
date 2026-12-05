@@ -86,9 +86,9 @@ static int lkg_version;
 
 
 static int opp_bin_sel;
-static unsigned long darkosen_max_cpufreq_khz = 1296000;
+static unsigned long davos_max_cpufreq_khz = 1296000;
 
-static int __init darkosen_opp_bin_sel_setup(char *str)
+static int __init davos_opp_bin_sel_setup(char *str)
 {
 	unsigned long cpufreq;
 	int r;
@@ -102,7 +102,7 @@ static int __init darkosen_opp_bin_sel_setup(char *str)
 	if (r)
 		return r;
 
-	darkosen_max_cpufreq_khz = cpufreq * 1000;
+	davos_max_cpufreq_khz = cpufreq * 1000;
 
 	switch (cpufreq) {
 	case 408:
@@ -139,18 +139,18 @@ static int __init darkosen_opp_bin_sel_setup(char *str)
 		opp_bin_sel = 4;
 		break;
 	default:
-		pr_info("darkosen-oc: no bin-sel mapping for %lu MHz, using 1296 default\n",
+		pr_info("davos-oc: no bin-sel mapping for %lu MHz, using 1296 default\n",
 			cpufreq);
 		opp_bin_sel = 13;
 		break;
 	}
 
-	pr_info("darkosen-oc: cpufreq %lu, max_cpufreq_khz %lu, opp_bin_sel %d\n",
-		cpufreq, darkosen_max_cpufreq_khz, opp_bin_sel);
+	pr_info("davos-oc: cpufreq %lu, max_cpufreq_khz %lu, opp_bin_sel %d\n",
+		cpufreq, davos_max_cpufreq_khz, opp_bin_sel);
 
 	return 0;
 }
-__setup("max_cpufreq=", darkosen_opp_bin_sel_setup);
+__setup("max_cpufreq=", davos_opp_bin_sel_setup);
 
 /*
  * temp = temp * 10
@@ -1543,7 +1543,7 @@ void rockchip_of_get_bin_sel(struct device *dev, struct device_node *np,
 
 	if (!strncmp(dev_name(dev), "cpu0", 4) && opp_bin_sel) {
 		*scale_sel = opp_bin_sel;
-		dev_info(dev, "darkosen-oc: bin-scale override=%d, dev %s\n",
+		dev_info(dev, "davos-oc: bin-scale override=%d, dev %s\n",
 			 *scale_sel, dev_name(dev));
 		return;
 	}
@@ -1966,8 +1966,8 @@ int rockchip_adjust_power_scale(struct device *dev, int scale)
 	of_property_read_u32(np, "rockchip,avs", &avs);
 	of_property_read_u32(np, "rockchip,avs-scale", &avs_scale);
 	if (!strncmp(dev_name(dev), "cpu0", 4) && opp_bin_sel) {
-		dev_info(dev, "darkosen-oc: avs_scale override, was %u, maxfreq %lu\n",
-			 avs_scale, darkosen_max_cpufreq_khz);
+		dev_info(dev, "davos-oc: avs_scale override, was %u, maxfreq %lu\n",
+			 avs_scale, davos_max_cpufreq_khz);
 		avs_scale = opp_bin_sel;
 	}
 	rockchip_adjust_opp_by_otp(dev, np);
@@ -2014,9 +2014,9 @@ int rockchip_adjust_power_scale(struct device *dev, int scale)
 				avs_scale);
 			goto out_clk;
 		}
-		if (darkosen_max_cpufreq_khz &&
-		    (long)(darkosen_max_cpufreq_khz * 1000) > scale_rate)
-			scale_rate = darkosen_max_cpufreq_khz * 1000;
+		if (davos_max_cpufreq_khz &&
+		    (long)(davos_max_cpufreq_khz * 1000) > scale_rate)
+			scale_rate = davos_max_cpufreq_khz * 1000;
 		dev_dbg(dev, "scale_rate=%lu\n", scale_rate);
 		ret = rockchip_adjust_opp_table(dev, scale_rate);
 		if (ret)
@@ -2032,9 +2032,9 @@ int rockchip_adjust_power_scale(struct device *dev, int scale)
 				target_scale);
 			goto out_clk;
 		}
-		if (darkosen_max_cpufreq_khz &&
-		    (long)(darkosen_max_cpufreq_khz * 1000) > scale_rate)
-			scale_rate = darkosen_max_cpufreq_khz * 1000;
+		if (davos_max_cpufreq_khz &&
+		    (long)(davos_max_cpufreq_khz * 1000) > scale_rate)
+			scale_rate = davos_max_cpufreq_khz * 1000;
 		dev_dbg(dev, "scale_rate=%lu\n", scale_rate);
 		ret = rockchip_adjust_opp_table(dev, scale_rate);
 		if (ret)

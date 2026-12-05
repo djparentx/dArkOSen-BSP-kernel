@@ -971,7 +971,7 @@ err_free_request_by_id:
 }
 
 /*
- * dArkOSen: legacy 4.4 RGA2 ABI for RGA_BLIT_SYNC/RGA_BLIT_ASYNC.
+ * DavOS: legacy 4.4 RGA2 ABI for RGA_BLIT_SYNC/RGA_BLIT_ASYNC.
  * Old librga (linux-rga 2020) sends the 4.4 struct rga_req layout,
  * which differs from the 5.10 layout (rga_img_info_t grew 48 -> 56).
  */
@@ -1699,7 +1699,7 @@ static int rga_drv_probe(struct platform_device *pdev)
 	}
 
 	/*
-	 * dArkOSen: 4.4 DTBs mark the RK3326/PX30 RGA as dma-coherent, but it is
+	 * DavOS: 4.4 DTBs mark the RK3326/PX30 RGA as dma-coherent, but it is
 	 * not. With the 5.10 DMA API that skips cache maintenance and the RGA
 	 * reads stale command/MMU data (bus error).
 	 */

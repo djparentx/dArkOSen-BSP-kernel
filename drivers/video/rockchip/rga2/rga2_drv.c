@@ -1787,10 +1787,10 @@ static int rga2_drv_probe(struct platform_device *pdev)
 		return -ENOMEM;
 	}
 
-	/* dArkOSen: 4.4 DTB marks RGA dma-coherent; PX30 RGA2 is not, keep cache maintenance */
+	/* DavOS: 4.4 DTB marks RGA dma-coherent; PX30 RGA2 is not, keep cache maintenance */
 	if ((of_machine_is_compatible("rockchip,rk3326") ||
 	     of_machine_is_compatible("rockchip,px30")) && pdev->dev.dma_coherent) {
-		dev_info(&pdev->dev, "dArkOSen: ignoring dma-coherent on rk3326/px30\n");
+		dev_info(&pdev->dev, "DavOS: ignoring dma-coherent on rk3326/px30\n");
 		pdev->dev.dma_coherent = false;
 	}
 

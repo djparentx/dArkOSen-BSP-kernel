@@ -957,12 +957,12 @@ static int rk817_dac_vol_put(struct snd_kcontrol *kcontrol,
 }
 
 /*
- * dArkOSen custom playback volume curve.
+ * DavOS custom playback volume curve.
  * Maps UI position 0-237 to DDAC_VOL register 0x12 (loudest,
  * -6.75dB) .. 0xff (quietest, -95dB) on a power curve, so 50%
  * is louder than linear without changing min/max dB.
  */
-static const u8 darkosen_vol_curve_tbl[238] = {
+static const u8 davos_vol_curve_tbl[238] = {
 	0xff, 0xfd, 0xfb, 0xfa, 0xf8, 0xf6, 0xf4, 0xf3, 0xf1, 0xef, 0xed, 0xec,
 	0xea, 0xe8, 0xe6, 0xe5, 0xe3, 0xe1, 0xe0, 0xde, 0xdc, 0xda, 0xd9, 0xd7,
 	0xd5, 0xd4, 0xd2, 0xd1, 0xcf, 0xcd, 0xcc, 0xca, 0xc8, 0xc7, 0xc5, 0xc4,
@@ -985,7 +985,7 @@ static const u8 darkosen_vol_curve_tbl[238] = {
 	0x13, 0x13, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12, 0x12,
 };
 
-static int darkosen_playback_vol_get(struct snd_kcontrol *kcontrol,
+static int davos_playback_vol_get(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
@@ -997,13 +997,13 @@ static int darkosen_playback_vol_get(struct snd_kcontrol *kcontrol,
 	ucontrol->value.integer.value[1] = 0;
 
 	for (i = 0; i < 238; i++) {
-		if (darkosen_vol_curve_tbl[i] <= reg_l) {
+		if (davos_vol_curve_tbl[i] <= reg_l) {
 			ucontrol->value.integer.value[0] = i;
 			break;
 		}
 	}
 	for (i = 0; i < 238; i++) {
-		if (darkosen_vol_curve_tbl[i] <= reg_r) {
+		if (davos_vol_curve_tbl[i] <= reg_r) {
 			ucontrol->value.integer.value[1] = i;
 			break;
 		}
@@ -1012,7 +1012,7 @@ static int darkosen_playback_vol_get(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 
-static int darkosen_playback_vol_put(struct snd_kcontrol *kcontrol,
+static int davos_playback_vol_put(struct snd_kcontrol *kcontrol,
 				      struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component = snd_soc_kcontrol_component(kcontrol);
@@ -1027,12 +1027,12 @@ static int darkosen_playback_vol_put(struct snd_kcontrol *kcontrol,
 	old_r = snd_soc_component_read(component, RK817_CODEC_DDAC_VOLR);
 
 	snd_soc_component_write(component, RK817_CODEC_DDAC_VOLL,
-				darkosen_vol_curve_tbl[pos_l]);
+				davos_vol_curve_tbl[pos_l]);
 	snd_soc_component_write(component, RK817_CODEC_DDAC_VOLR,
-				darkosen_vol_curve_tbl[pos_r]);
+				davos_vol_curve_tbl[pos_r]);
 
-	return (darkosen_vol_curve_tbl[pos_l] != old_l ||
-		darkosen_vol_curve_tbl[pos_r] != old_r) ? 1 : 0;
+	return (davos_vol_curve_tbl[pos_l] != old_l ||
+		davos_vol_curve_tbl[pos_r] != old_r) ? 1 : 0;
 }
 
 static struct snd_kcontrol_new rk817_snd_controls[] = {
@@ -1063,7 +1063,7 @@ static struct snd_kcontrol_new rk817_snd_controls[] = {
 		       3, 3, 0, hp_out_tlv),
 
 	SOC_DOUBLE_EXT("Playback Volume", 0, 0, 1, 237, 0,
-		       darkosen_playback_vol_get, darkosen_playback_vol_put),
+		       davos_playback_vol_get, davos_playback_vol_put),
 
 	SOC_DOUBLE_R("Record Volume", RK817_CODEC_DADC_VOLL,
 		     RK817_CODEC_DADC_VOLR, 0, 0xff, 1),
@@ -1397,11 +1397,11 @@ static int rk817_resume(struct snd_soc_component *component)
 	struct rk817_codec_priv *rk817 = snd_soc_component_get_drvdata(component);
 	unsigned int vol_l, vol_r;
 
-	/* dArkOSen: save volume, power-up list resets DDAC_VOL to 0x0a */
+	/* DavOS: save volume, power-up list resets DDAC_VOL to 0x0a */
 	vol_l = snd_soc_component_read(component, RK817_CODEC_DDAC_VOLL);
 	vol_r = snd_soc_component_read(component, RK817_CODEC_DDAC_VOLR);
 
-	/* dArkOSen: always restore paths on resume (as 4.4) */
+	/* DavOS: always restore paths on resume (as 4.4) */
 	if (rk817->capture_path != MIC_OFF)
 		rk817_capture_path_config(component, MIC_OFF, rk817->capture_path);
 	if (rk817->playback_path != OFF)

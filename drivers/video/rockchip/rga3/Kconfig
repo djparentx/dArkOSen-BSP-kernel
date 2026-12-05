@@ -35,7 +35,7 @@ config ROCKCHIP_RGA_DEBUGGER
 	  Enabling the debugger of multi RGA, you can use procfs and debugfs for debugging.
 
 config ROCKCHIP_RGA_LEGACY_44_ABI
-	bool "Accept legacy 4.4 RGA2 request layout (dArkOSen)"
+	bool "Accept legacy 4.4 RGA2 request layout (DavOS)"
 	default n
 	help
 	  Convert RGA_BLIT_SYNC/RGA_BLIT_ASYNC requests sent by old librga
