@@ -81,6 +81,7 @@ struct rockchip_pvtm {
 };
 
 static LIST_HEAD(pvtm_list);
+static struct rockchip_pvtm *legacy_pvtm;
 
 #ifdef CONFIG_DEBUG_FS
 static struct dentry *rockchip_pvtm_debugfs_root;
@@ -235,6 +236,22 @@ u32 rockchip_get_pvtm_value(unsigned int id, unsigned int ring_sel,
 	return pvtm->ops->get_value(pvtm, ring_sel, time_us);
 }
 EXPORT_SYMBOL(rockchip_get_pvtm_value);
+
+bool rockchip_pvtm_has_legacy_core(void)
+{
+	return legacy_pvtm;
+}
+EXPORT_SYMBOL(rockchip_pvtm_has_legacy_core);
+
+u32 rockchip_get_legacy_pvtm_value(unsigned int ring_sel,
+				    unsigned int time_us)
+{
+	if (!legacy_pvtm || ring_sel >= legacy_pvtm->info->num_rings)
+		return 0;
+
+	return legacy_pvtm->ops->get_value(legacy_pvtm, ring_sel, time_us);
+}
+EXPORT_SYMBOL(rockchip_get_legacy_pvtm_value);
 
 static void rockchip_pvtm_delay(unsigned int delay)
 {
@@ -914,8 +931,13 @@ rockchip_pvtm_init(struct device *dev, struct device_node *node,
 	int i;
 
 	if (of_property_read_u32(node, "reg", &id)) {
-		dev_err(dev, "%s: failed to retrieve pvtm id\n", node->name);
-		return NULL;
+		if (node != dev->of_node) {
+			dev_err(dev, "%s: failed to retrieve pvtm id\n",
+				node->name);
+			return NULL;
+		}
+		/* 4.4 DTB core node */
+		id = 0;
 	}
 	if (rockchip_pvtm_get_index(data, id, &index)) {
 		dev_err(dev, "%s: invalid pvtm id %d\n", node->name, id);
@@ -1013,6 +1035,20 @@ static int rockchip_pvtm_probe(struct platform_device *pdev)
 		}
 		list_add(&pvtm->node, &pvtm_list);
 		dev_info(dev, "%s probed\n", node->full_name);
+	}
+
+	/*
+	 * 4.4 DTBs have no child nodes. The core monitor is kept off pvtm_list
+	 * so that only the CPU grade uses it, as on 4.4 (GPU/DDR unchanged).
+	 */
+	if (of_device_is_compatible(np, "rockchip,px30-pvtm") &&
+	    !of_get_child_count(np)) {
+		legacy_pvtm = rockchip_pvtm_init(dev, np, match->data, grf, base);
+		if (legacy_pvtm)
+			dev_info(dev, "%s probed (4.4 DTB layout)\n",
+				 np->full_name);
+		else
+			dev_err(dev, "failed to handle node %s\n", np->full_name);
 	}
 
 	return 0;

@@ -615,6 +615,7 @@ static int rockchip_cpufreq_cluster_init(int cpu, struct cluster_info *cluster)
 	int bin = -EINVAL;
 	int process = -EINVAL;
 	int ret = 0;
+	int legacy_volt_sel;
 	u32 freq = 0;
 
 	dev = get_cpu_device(cpu);
@@ -673,6 +674,10 @@ static int rockchip_cpufreq_cluster_init(int cpu, struct cluster_info *cluster)
 	rockchip_init_pvtpll_table(&cluster->opp_info, bin);
 	rockchip_get_scale_volt_sel(dev, "cpu_leakage", reg_name, bin, process,
 				    &cluster->scale, &cluster->volt_sel);
+	/* 4.4 DTB layout: CPU grade from the legacy PVTM node, as on 4.4 */
+	legacy_volt_sel = rockchip_get_legacy_pvtm_sel(dev, reg_name);
+	if (legacy_volt_sel > cluster->volt_sel)
+		cluster->volt_sel = legacy_volt_sel;
 	/* Output CPU binning info for ES */
 	pr_info("es_info: cpu_bin=%d process=%d scale=%d volt_sel=%d\n",
 		bin, process, cluster->scale, cluster->volt_sel);

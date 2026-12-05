@@ -1407,6 +1407,132 @@ next:
 }
 EXPORT_SYMBOL(rockchip_of_get_pvtm_sel);
 
+/*
+ * CPU grade from the 4.4 DTB PVTM node, applied to CPU voltage as on 4.4.
+ * Does not touch the pvtm_value cache, so GPU/DDR selection is unchanged.
+ */
+int rockchip_get_legacy_pvtm_sel(struct device *dev, char *reg_name)
+{
+	struct pvtm_config *pvtm;
+	struct device_node *np;
+	struct regulator *reg;
+	struct clk *clk;
+	unsigned long old_freq;
+	int old_volt, cur_temp, diff_temp, diff_value, avg_value, value;
+	int cur_value, total_value = 0, min_value, max_value;
+	int volt_sel = -EINVAL, i, retry = 2, ret;
+
+	if (!rockchip_pvtm_has_legacy_core())
+		return -ENODEV;
+
+	np = of_parse_phandle(dev->of_node, "operating-points-v2", 0);
+	if (!np)
+		return -ENOENT;
+
+	pvtm = kzalloc(sizeof(*pvtm), GFP_KERNEL);
+	if (!pvtm)
+		goto put_np;
+
+	if (rockchip_parse_pvtm_config(np, pvtm) || pvtm->ch[0] != 0 ||
+	    !pvtm->num) {
+		dev_err(dev, "legacy-pvtm: bad pvtm config\n");
+		goto free_pvtm;
+	}
+
+	clk = clk_get(dev, NULL);
+	if (IS_ERR_OR_NULL(clk)) {
+		dev_err(dev, "legacy-pvtm: failed to get clk\n");
+		goto free_pvtm;
+	}
+
+	reg = regulator_get_optional(dev, reg_name);
+	if (IS_ERR_OR_NULL(reg)) {
+		dev_err(dev, "legacy-pvtm: failed to get reg\n");
+		goto put_clk;
+	}
+
+	old_freq = clk_get_rate(clk);
+	old_volt = regulator_get_voltage(reg);
+	if (old_volt <= 0) {
+		dev_err(dev, "legacy-pvtm: failed to read voltage\n");
+		goto put_reg;
+	}
+
+	if (clk_set_rate(clk, pvtm->freq * 1000)) {
+		dev_err(dev, "legacy-pvtm: failed to set freq\n");
+		goto put_reg;
+	}
+
+	if (regulator_set_voltage(reg, pvtm->volt, pvtm->volt)) {
+		dev_err(dev, "legacy-pvtm: failed to set voltage\n");
+		goto restore_volt;
+	}
+
+	while (retry--) {
+		total_value = 0;
+		min_value = INT_MAX;
+		max_value = 0;
+
+		for (i = 0; i < pvtm->num; i++) {
+			cur_value = rockchip_get_legacy_pvtm_value(pvtm->ch[1],
+								    pvtm->sample_time);
+			if (cur_value <= 0) {
+				dev_err(dev, "legacy-pvtm: sample failed\n");
+				total_value = 0;
+				goto restore_volt;
+			}
+			min_value = min(min_value, cur_value);
+			max_value = max(max_value, cur_value);
+			total_value += cur_value;
+		}
+		if (max_value - min_value < pvtm->err)
+			break;
+	}
+
+	ret = pvtm->tz->ops->get_temp(pvtm->tz, &cur_temp);
+	if (ret) {
+		dev_err(dev, "legacy-pvtm: failed to read temperature\n");
+		total_value = 0;
+	}
+
+restore_volt:
+	/* Never raise the clock again unless the old voltage is back */
+	if (regulator_set_voltage(reg, old_volt, INT_MAX))
+		dev_err(dev, "legacy-pvtm: failed to restore voltage\n");
+	else if (clk_set_rate(clk, old_freq))
+		dev_err(dev, "legacy-pvtm: failed to restore freq\n");
+
+	if (total_value) {
+		avg_value = total_value / pvtm->num;
+		diff_temp = cur_temp / 1000 - pvtm->ref_temp;
+		diff_value = diff_temp *
+			(diff_temp < 0 ? pvtm->temp_prop[0] : pvtm->temp_prop[1]);
+		value = avg_value + diff_value;
+		if (rockchip_get_sel(np, "rockchip,pvtm-voltage-sel", value,
+				     &volt_sel))
+			volt_sel = -EINVAL;
+		dev_info(dev, "legacy-pvtm: temp=%d, pvtm=%d (%d + %d)\n",
+			 cur_temp, value, avg_value, diff_value);
+		if (volt_sel >= 0)
+			dev_info(dev, "pvtm-volt-sel=%d\n", volt_sel);
+		dev_info(dev, "legacy-pvtm: volt before=%d after=%d, freq before=%lu after=%lu\n",
+			 old_volt, regulator_get_voltage(reg), old_freq,
+			 clk_get_rate(clk));
+	}
+
+put_reg:
+	regulator_put(reg);
+put_clk:
+	clk_put(clk);
+free_pvtm:
+	kfree(pvtm);
+put_np:
+	of_node_put(np);
+
+	return volt_sel;
+}
+EXPORT_SYMBOL(rockchip_get_legacy_pvtm_sel);
+
 void rockchip_of_get_bin_sel(struct device *dev, struct device_node *np,
 			     int bin, int *scale_sel)
 {

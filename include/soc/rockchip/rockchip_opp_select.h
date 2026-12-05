@@ -95,6 +95,7 @@ void rockchip_init_pvtpll_table(struct rockchip_opp_info *info, int bin);
 void rockchip_of_get_pvtm_sel(struct device *dev, struct device_node *np,
 			      char *reg_name, int bin, int process,
 			      int *volt_sel, int *scale_sel);
+int rockchip_get_legacy_pvtm_sel(struct device *dev, char *reg_name);
 void rockchip_of_get_bin_sel(struct device *dev, struct device_node *np,
 			     int bin, int *scale_sel);
 void rockchip_of_get_bin_volt_sel(struct device *dev, struct device_node *np,
@@ -138,6 +139,13 @@ int rockchip_init_opp_table(struct device *dev,
 void rockchip_uninit_opp_table(struct device *dev,
 			       struct rockchip_opp_info *info);
 #else
+	
+static inline int rockchip_get_legacy_pvtm_sel(struct device *dev,
+						char *reg_name)
+{
+	return -EOPNOTSUPP;
+}
+
 static inline int rockchip_of_get_leakage(struct device *dev, char *lkg_name,
 					  int *leakage)
 {
