@@ -283,6 +283,10 @@ struct mmc_ctx {
 	struct task_struct *task;
 };
 
+#define RESTRICT_CARD_TYPE_SD	(1 << 0)	/* Can support Secure-Digital Card */
+#define RESTRICT_CARD_TYPE_SDIO	(1 << 1)	/* Can support Secure-Digital I/O Card or Combo-Mem */
+#define RESTRICT_CARD_TYPE_EMMC	(1 << 2)	/* Can support embedded Multi-Media Card */
+
 struct mmc_host {
 	struct device		*parent;
 	struct device		class_dev;
@@ -473,6 +477,8 @@ struct mmc_host {
 	unsigned int		actual_clock;	/* Actual HC clock rate */
 
 	unsigned int		slotno;	/* used for sdio acpi binding */
+
+	u32			restrict_caps;	/* Card types the DT says this host may probe */
 
 	int			dsr_req;	/* DSR value is valid */
 	u32			dsr;	/* optional driver stage (DSR) value */

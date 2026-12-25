@@ -1,0 +1,141 @@
+   0.000  =ÿâØà©ÿ{Ñì[þöÞÿÿûÿûù®ÿÝÍ¬ô£ÿkúŽkþÕõ^oõíÿÇþiûþ‡z%3è\uE©Aßª‡ÝŠ=}ÿ¼-k÷<³þØ?<Ì’ÿ¸þ€%ÓÂÿ1í
+   0.000  
+   0.005  U-Boot 2017.09-g5606e804ff-dirty (Jul 17 2026 - 00:57:49 -0600)
+   0.006  
+   0.008  Model: Rockchip RK3326 RG351 Series
+   0.010  DRAM:  992 MiB
+   0.011  Sysmem: init
+   0.014  Relocation Offset is: 3dabb000
+   0.255  Using default environment
+   0.255  
+   0.259  adc0 (hw rev) 165
+   0.261  Model = rg351mp
+   0.280  RKPARM: Invalid parameter part table
+   0.283  reading rg351mp-uboot.dtb
+   0.288  59983 bytes read in 6 ms (9.5 MiB/s)
+   0.311  I2c speed: 400000Hz
+   0.319  PMIC:  RK8170 (on=0x80, off=0x80)
+   0.321  vdd_logic 1100000 uV
+   0.322  vdd_arm 1100000 uV
+   0.331  *** Warning - bad CRC, using default environment
+   0.331  
+   0.333  In:    serial
+   0.336  Out:   serial
+   0.336  Err:   serial
+   0.339  Model: Game Console R46H
+   0.340  dwmmc@ff370000: 1 (SD)
+   0.344  ## Error: "rkimg_bootdev" not defined
+   0.345  Bootdev: mmc 0
+   0.349  rockchip_get_bootdev: Can't find dev_desc!
+   0.353  [Vendor ERROR]:Invalid boot device type(0)
+   0.358  rockchip_get_bootdev: Can't find dev_desc!
+   0.360  [Vendor ERROR]:Invalid boot device type(0)
+   0.365  rockchip_get_bootdev: Can't find dev_desc!
+   0.368  rockchip_get_boot_mode: dev_desc is NULL!
+   0.375  CLK: (sync kernel. arm: enter 600000 KHz, init 600000 KHz, kernel 600000 KHz)
+   0.377    apll 600000 KHz
+   0.378    dpll 664000 KHz
+   0.380    cpll 24000 KHz
+   0.382    npll 1188000 KHz
+   0.384    gpll 1200000 KHz
+   0.386    aclk_bus 200000 KHz
+   0.388    hclk_bus 150000 KHz
+   0.390    pclk_bus 100000 KHz
+   0.392    aclk_peri 200000 KHz
+   0.394    hclk_peri 150000 KHz
+   0.396    pclk_pmu 100000 KHz
+   0.417  ** Unable to read file manufacture **
+   0.417  Found Charging LED
+   0.421  Enable charge animation display
+   0.424  Rockchip UBOOT DRM driver version: v1.0.1
+   0.427  Using display timing dts
+   0.431  Detailed mode clock 60000 kHz, flags[a]
+   0.432      H: 1024 1104 1164 1224
+   0.436      V: 0768 0784 0792 0800
+   0.436  bus_format: 100e
+   0.441  final DSI-Link bandwidth: 396 Mbps x 4
+   0.983  rockchip_get_bootdev: Can't find dev_desc!
+   0.986  rockchip_get_boot_mode: dev_desc is NULL!
+   0.989  Exit charge: due to charger offline
+   0.991  reading logo.bmp
+   1.094  2359352 bytes read in 107 ms (21 MiB/s)
+   1.119  switch to partitions #0, OK
+   1.121  mmc1 is current device
+   1.124  Failed to mount ext2 filesystem...
+   1.127  ** Unrecognized filesystem type **
+   1.131  Net:   Net Initialization Skipped
+   1.132  No ethernet found.
+   2.134  Hit key to stop autoboot('CTRL+C'):  1  0 
+   2.138  switch to partitions #0, OK
+   2.139  mmc1 is current device
+   2.141  reading boot.ini
+   2.143  517 bytes read in 3 ms (168 KiB/s)
+   2.146  ## Executing script at 00800800
+   2.148  reading Image
+   2.932  17633288 bytes read in 786 ms (21.4 MiB/s)
+   2.934  reading uInitrd
+   3.617  11593574 bytes read in 685 ms (16.1 MiB/s)
+   3.621  reading rk3326-r45h-linux.dtb
+   3.625  91104 bytes read in 7 ms (12.4 MiB/s)
+   3.631  ## Loading init Ramdisk from Legacy Image at 01100000 ...
+   3.632     Image Name:   uInitrd
+   3.639     Image Type:   AArch64 Linux RAMDisk Image (uncompressed)
+   3.642     Data Size:    11593510 Bytes = 11.1 MiB
+   3.644     Load Address: 00000000
+   3.647     Entry Point:  00000000
+   3.800     Verifying Checksum ... OK
+   3.803  ## Flattened Device Tree blob at 01f00000
+   3.806     Booting using the fdt blob at 0x1f00000
+   3.814    'reserved-memory' region@110000: addr=110000 size=f0000
+   3.914     Loading Ramdisk to 311a0000, end 31cae726 ... OK
+   3.920     Loading Device Tree to 0000000031186000, end 000000003119f3df ... OK
+   3.923  cat not find bmp file
+   3.926  show_bmp : failed to decode bmp at 0x000000003df2c000
+   3.932  Adding bank: 0x00200000 - 0x08400000 (size: 0x08200000)
+   3.937  Adding bank: 0x0a200000 - 0x40000000 (size: 0x35e00000)
+   3.948  Total: 3985.693 ms
+   3.948  
+   3.950  Starting kernel ...
+   3.950  
+   4.567  [    4.665264] fiq_debugger fiq_debugger.0: IRQ uart_irq not found
+   4.576  [    4.665303] fiq_debugger fiq_debugger.0: IRQ wakeup not found
+   4.582  [    4.675044] rockchip-otp ff290000.otp: Failed to get clk 'otp': -2
+   5.881  [    5.981988] rockchip-usb2phy ff2c0000.syscon:usb2-phy@100: IRQ index 0 not found
+   5.886  [    5.986204] rockchip-pwm ff200000.pwm: IRQ index 0 not found
+   5.891  [    5.986922] rockchip-pwm ff200010.pwm: IRQ index 0 not found
+   5.906  [    6.008256] dw-mipi-dsi-rockchip ff450000.dsi: failed to find panel or bridge: -517
+   5.910  [    6.009048] no ATF memory for init
+   5.918  [    6.014832] panel-simple-dsi ff450000.dsi.0: failed to get power regulator: -517
+   5.926  [    6.030283] no ATF memory for init
+   6.119  [    6.222057] rk817-charger rk817-charger: power_dc2otg missing!
+   6.126  [    6.222120] rk817-charger rk817-charger: otg5v_suspend_enable missing!
+   6.132  [    6.222141] rk817-charger rk817-charger: gate_function_disable missing!
+   6.138  [    6.240591] pvtm list NULL
+   6.163  [    6.267353] rockchip,bus bus-apll: Failed to get leakage
+   6.205  [    6.306436] dw-mipi-dsi-rockchip ff450000.dsi: failed to find panel or bridge: -517
+   6.210  [    6.309158] rockchip-dmc dmc: Failed to get ddr_leakage
+   6.216  [    6.309417] mali ff400000.gpu: Failed to get gpu_leakage
+   6.221  [    6.311583] rockchip-dmc dmc: failed to get vop bandwidth to dmc rate
+   6.228  [    6.311621] rockchip-dmc dmc: failed to get vop pn to msch rl
+   6.235  [    6.319661] devfreq dmc: Couldn't update frequency transition information.
+   6.242  [    6.320821] asoc-simple-card rk817-sound: ASoC: DAPM unknown pin Headphones
+   6.943  [    6.474802] asoc-simple-card rk817-sound: ASoC: DAPM unknown pin Headphones
+  10.464  [!p]104[?7h[   10.560002] systemd[1]: sysinit.target: Job systemd-tmpfiles-setup.service/start deleted to break ordering cycle starting with sysinit.target/start
+  10.473  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39msystemd-tmpfiles-setup.service[0m
+  10.484  [   10.561240] systemd[1]: sockets.target: Job systemd-sysext.socket/start deleted to break ordering cycle starting with sockets.target/start
+  10.493  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39msystemd-sysext.socket[0m
+  10.504  [   10.561992] systemd[1]: sysinit.target: Job local-fs.target/start deleted to break ordering cycle starting with sysinit.target/start
+  10.511  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mlocal-fs.target[0m
+  10.523  [   10.562676] systemd[1]: basic.target: Job tmp.mount/start deleted to break ordering cycle starting with basic.target/start
+  10.530  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mtmp.mount[0m
+  10.542  [   10.563422] systemd[1]: sysinit.target: Job swap.target/start deleted to break ordering cycle starting with sysinit.target/start
+  10.548  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mswap.target[0m
+  14.308  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39msystemd-tmpfiles-setup.service[0m
+  14.316  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mlocal-fs.target[0m
+  14.323  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mtmp.mount[0m
+  14.330  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mswap.target[0m
+  14.466  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mlocal-fs.target[0m
+  14.472  [[0;1;31m SKIP [0m] Ordering cycle found, skipping [0;1;39mswap.target[0m
+  26.566  [!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+  26.570  Debian GNU/Linux 13 DavOS-R36 ttyFIQ0
+  26.570  

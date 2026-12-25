@@ -2148,6 +2148,13 @@ EXPORT_SYMBOL(mmc_sw_reset);
 
 static int mmc_rescan_try_freq(struct mmc_host *host, unsigned freq)
 {
+	bool do_sdio = !(host->caps2 & MMC_CAP2_NO_SDIO) &&
+		       (host->restrict_caps & RESTRICT_CARD_TYPE_SDIO);
+	bool do_sd   = !(host->caps2 & MMC_CAP2_NO_SD) &&
+		       (host->restrict_caps & RESTRICT_CARD_TYPE_SD);
+	bool do_mmc  = !(host->caps2 & MMC_CAP2_NO_MMC) &&
+		       (host->restrict_caps & RESTRICT_CARD_TYPE_EMMC);
+
 	host->f_init = freq;
 
 	pr_debug("%s: %s: trying to init card at %u Hz\n",
@@ -2169,24 +2176,24 @@ static int mmc_rescan_try_freq(struct mmc_host *host, unsigned freq)
 	 * should be ignored by SD/eMMC cards.
 	 * Skip it if we already know that we do not support SDIO commands
 	 */
-	if (!(host->caps2 & MMC_CAP2_NO_SDIO))
+	if (do_sdio)
 		sdio_reset(host);
 
 	mmc_go_idle(host);
 
-	if (!(host->caps2 & MMC_CAP2_NO_SD))
+	if (do_sd)
 		mmc_send_if_cond(host, host->ocr_avail);
 
 	/* Order's important: probe SDIO, then SD, then MMC */
-	if (!(host->caps2 & MMC_CAP2_NO_SDIO))
+	if (do_sdio)
 		if (!mmc_attach_sdio(host))
 			return 0;
 
-	if (!(host->caps2 & MMC_CAP2_NO_SD))
+	if (do_sd)
 		if (!mmc_attach_sd(host))
 			return 0;
 
-	if (!(host->caps2 & MMC_CAP2_NO_MMC))
+	if (do_mmc)
 		if (!mmc_attach_mmc(host))
 			return 0;
 
