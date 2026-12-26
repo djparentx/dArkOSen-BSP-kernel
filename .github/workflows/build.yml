@@ -72,6 +72,7 @@ jobs:
             make -C $EXT/$name CC="$KCC" KSRC=$OUT KVER=$KREL $extra -j$(nproc) modules
           done <<'LIST'
           8812au   morrownr/8812au-20210820           4722250273e4316daf9d8688e9916ea94c36a5ff
+          8821au   morrownr/8821au-20210708           1a819991f5b75e64dfcf922b96a6681f367cbba0
           8821cu   morrownr/8821cu-20210916           bda65aac150d2cde0df9603206eec23a6f3b77c4
           88x2bu   morrownr/88x2bu-20210702           d31ffa827bb95b8a436c2a469b5163b634ac4333
           8188fu   kelebek333/rtl8188fu               799fa0beacadce84bef6514d5948b454a8037c96
